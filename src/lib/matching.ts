@@ -17,11 +17,15 @@ type PerfilEmbedding = {
   embedding: number[];
 };
 
+// Un vector por texto unico de perfil y un indice perfil -> vector: muchos perfiles
+// sinteticos comparten texto. Lo genera scripts/generate-profile-embeddings.mjs.
 type CacheEmbeddings = {
   provider: "gemini";
   model: typeof GEMINI_MODEL;
   dimensions: typeof EMBEDDING_DIMENSIONS;
-  embeddings: PerfilEmbedding[];
+  formato: 2;
+  vectores: number[][];
+  indice: Record<string, number>;
 };
 
 export type UbicacionCliente = {
@@ -129,12 +133,22 @@ async function leerCacheEmbeddings(): Promise<PerfilEmbedding[] | null> {
   try {
     const raw = await readFile(EMBEDDINGS_PATH, "utf8");
     const parsed = JSON.parse(raw) as Partial<CacheEmbeddings>;
-    return parsed.provider === "gemini" &&
-      parsed.model === GEMINI_MODEL &&
-      parsed.dimensions === EMBEDDING_DIMENSIONS &&
-      Array.isArray(parsed.embeddings)
-      ? parsed.embeddings
-      : null;
+    if (
+      parsed.provider !== "gemini" ||
+      parsed.model !== GEMINI_MODEL ||
+      parsed.dimensions !== EMBEDDING_DIMENSIONS ||
+      parsed.formato !== 2 ||
+      !Array.isArray(parsed.vectores) ||
+      !parsed.indice
+    ) {
+      return null;
+    }
+
+    const vectores = parsed.vectores;
+    return Object.entries(parsed.indice).map(([id, posicion]) => ({
+      id,
+      embedding: vectores[posicion],
+    }));
   } catch {
     return null;
   }

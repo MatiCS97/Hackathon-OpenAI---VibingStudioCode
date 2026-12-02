@@ -351,9 +351,11 @@ solo para la demo. No son datos reales de ninguna plataforma.
 
 `data/profile-embeddings.json` contiene la cache de embeddings que usa el matching y
 se versiona para que el proyecto funcione sin volver a procesar perfiles al iniciar.
-La cache actual contiene 800 perfiles, una base deliberadamente parcial para la demo.
-Cuando Gemini alcanza su cuota, la aplicación mantiene el matching sobre esa base con
-un orden local por rubro, especialidad y ubicación.
+El texto que se embebe de cada perfil es rubro, especialidades, certificaciones y
+ciudad, y muchos perfiles sintéticos comparten ese texto: los 20.000 perfiles son unos
+3.750 textos únicos. Por eso la cache guarda un vector por texto único y un índice
+perfil → vector (unos 20 MB en vez de casi 200 MB). Si Gemini no tiene cuota al momento
+de la consulta, la aplicación usa un orden local por rubro, especialidad y ubicación.
 
 Para continuar o regenerar la cache con una `GEMINI_API_KEY` disponible:
 
@@ -361,9 +363,9 @@ Para continuar o regenerar la cache con una `GEMINI_API_KEY` disponible:
 npm run embeddings:generate
 ```
 
-El script retoma la cache existente y guarda checkpoints. El plan gratuito de Gemini
-puede imponer límites diarios, por lo que procesar los 20.000 perfiles no es parte del
-arranque normal de la aplicación.
+El script embebe solo los textos que faltan, en lotes de 100, y guarda un checkpoint
+después de cada lote. Si Gemini limita las llamadas espera un minuto y reintenta; si
+sigue limitado (cuota diaria agotada) se corta y basta con volver a correrlo más tarde.
 
 ```bash
 python scripts/generate_profiles.py --count 20000 --out data/profiles.json

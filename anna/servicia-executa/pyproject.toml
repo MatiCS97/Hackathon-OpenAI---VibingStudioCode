@@ -2,7 +2,7 @@
 # Tool ID minteado en anna.partners/executa el 2026-12-01. No cambiarlo.
 [project]
 name = "tool-vibingstudiocode-servicia-97mxk2uz"
-version = "0.1.0"
+version = "0.1.1"
 description = "Executa de ServicIA: diagnostico y matching de profesionales para Anna"
 requires-python = ">=3.8"
 dependencies = []

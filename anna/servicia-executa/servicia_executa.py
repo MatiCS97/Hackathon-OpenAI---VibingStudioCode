@@ -12,7 +12,7 @@ import sys
 import urllib.error
 import urllib.request
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 BASE_URL = os.environ.get(
     "SERVICIA_URL", "https://hackathon-open-ai-vibing-studio-cod.vercel.app"
 ).rstrip("/")
@@ -20,7 +20,8 @@ BASE_URL = os.environ.get(
 TIMEOUT_S = float(os.environ.get("SERVICIA_TIMEOUT_S", "55"))
 
 MANIFEST = {
-    # Sin "name": Anna identifica la Executa por el tool_id minteado (pyproject).
+    # "name" tiene que ser identico al tool_id minteado: el Agent descarta el plugin si falta.
+    "name": "tool-vibingstudiocode-servicia-97mxk2uz",
     "display_name": "ServicIA",
     "version": VERSION,
     "description": (

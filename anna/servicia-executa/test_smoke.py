@@ -30,7 +30,7 @@ def call(method, params=None):
 
 
 info = call("describe")["result"]
-assert info["display_name"] and info["version"] and info["tools"], info
+assert info["name"] == "tool-vibingstudiocode-servicia-97mxk2uz" and info["display_name"] and info["version"] and info["tools"], info
 assert info["tools"][0]["name"] == "diagnosticar"
 
 assert call("health")["result"]["status"] == "ok"

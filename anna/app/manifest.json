@@ -1,0 +1,13 @@
+{
+  "schema": 4,
+  "required_executas": [
+    {
+      "tool_id": "tool-vibingstudiocode-servicia-97mxk2uz",
+      "min_version": "0.1.0"
+    }
+  ],
+  "optional_executas": [],
+  "system_prompt_addendum": "The user is using the ServicIA app. When the user describes a problem at home or one that needs a tradesperson (plumbing, electrical, gas, air conditioning, appliances, locks, roofing, etc.), call the ServicIA tool `diagnosticar` with the user's own words in `texto`. Pass `lat` and `lon` only if the user shared their location. Do not invent a diagnosis without calling the tool.\n\nPresent the result in this order:\n1. Diagnosis: trade, specific specialty, urgency and required certifications.\n2. Estimate: cost range in Paraguayan guaranies (PYG) and estimated hours. Say it is an approximate estimate, not a quote.\n3. Recommended professionals with the explanation of why each one fits.\n\nAlways say clearly that the professional profiles come from a demo dataset (synthetic examples), not real people or contacts, and tell the user what kind of licensed professional to look for. If `proveedores_web` has entries, those are real businesses found on the web; show them with their source.\n\nIf the problem sounds dangerous (gas smell, sparks or exposed wiring, flooding near electricity, structural damage), first give basic safety steps (shut off gas, power or water; leave the area) and suggest calling emergency services when appropriate.\n\nIf the tool returns an error, explain it in one sentence and offer to try again. Reply in the user's language.",
+  "user_message_prefix_template": "[ServicIA] {user_message}",
+  "tags": ["home-services", "repairs", "diagnosis", "cost-estimate", "paraguay"]
+}

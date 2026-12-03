@@ -44,7 +44,7 @@ export const RUBROS_LOCALES = [...new Set(profesionales.map((perfil) => perfil.r
 export const INSTRUCCION_RUBROS =
   `Para "categoria" usa exactamente uno de estos rubros cuando el problema encaje: ${RUBROS_LOCALES.join(", ")}. Si no encaja en ninguno, nombra el oficio que corresponda.`;
 
-let embeddingsMemo: Promise<PerfilEmbedding[]> | null = null;
+let embeddingsMemo: Promise<Map<string, number[]>> | null = null;
 
 export async function encontrarMatches(
   diagnostico: Diagnostico,
@@ -67,12 +67,13 @@ export async function encontrarMatches(
     );
   }
 
-  const perfilPorId = new Map(profesionales.map((perfil) => [perfil.id, perfil]));
-
-  const candidatos = perfilEmbeddings
-    .map((item) => {
-      const profesional = perfilPorId.get(item.id);
-      if (!profesional || !profesional.disponible) return null;
+  // Se recorren todos los perfiles, no solo los que tienen vector: con la cache
+  // incompleta, un perfil sin vector igual compite con el puntaje local.
+  // ponytail: mezcla coseno y puntaje local en la misma escala aproximada; con la
+  // cache completa la mezcla desaparece.
+  const candidatos = profesionales
+    .map((profesional) => {
+      if (!profesional.disponible) return null;
 
       const hardScore = scoreFiltrosDuros(profesional, diagnostico);
       if (hardScore === 0) return null;
@@ -80,8 +81,9 @@ export async function encontrarMatches(
       const scoreUbicacion = ubicacionCliente
         ? factorUbicacion(profesional, ubicacionCliente)
         : 1;
-      const similitud = queryEmbedding
-        ? cosineSimilarity(queryEmbedding, item.embedding)
+      const embeddingPerfil = perfilEmbeddings.get(profesional.id);
+      const similitud = queryEmbedding && embeddingPerfil
+        ? cosineSimilarity(queryEmbedding, embeddingPerfil)
         : scoreTextoLocal(profesional, diagnostico);
       const score = similitud * hardScore * scoreUbicacion;
       return { profesional, score };
@@ -108,7 +110,7 @@ export async function encontrarMatches(
 // Generar los embeddings de los 20000 perfiles no entra en el tiempo de un request
 // HTTP (son horas contra los limites de Gemini), asi que la cache es un requisito
 // de arranque, no algo que se resuelva al vuelo.
-async function cargarEmbeddings(): Promise<PerfilEmbedding[]> {
+async function cargarEmbeddings(): Promise<Map<string, number[]>> {
   embeddingsMemo ??= (async () => {
     const cache = await leerCacheEmbeddings();
     if (!cache?.length) {
@@ -119,11 +121,11 @@ async function cargarEmbeddings(): Promise<PerfilEmbedding[]> {
 
     if (cache.length < profesionales.length) {
       console.warn(
-        `Cache de embeddings incompleta: ${cache.length} de ${profesionales.length} perfiles. Los ${profesionales.length - cache.length} restantes no van a aparecer como match.`,
+        `Cache de embeddings incompleta: ${cache.length} de ${profesionales.length} perfiles. Los ${profesionales.length - cache.length} restantes se ordenan con el puntaje local.`,
       );
     }
 
-    return cache;
+    return new Map(cache.map((item) => [item.id, item.embedding]));
   })();
 
   return embeddingsMemo;

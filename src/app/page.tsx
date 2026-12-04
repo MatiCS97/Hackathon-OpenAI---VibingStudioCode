@@ -962,7 +962,7 @@ function ChatDiagnostico({
       </div>
 
       <div className="mt-3 border-t border-line pt-3">
-        <p className="text-sm text-steel">Profesionales recomendados</p>
+        <p className="text-sm text-steel">Profesionales recomendados (perfiles de muestra, no reales)</p>
         <div className="mt-2 flex flex-col gap-2">
           {matches.slice(0, 3).map((match) => (
             <article key={match.profesional_id} className="border-l-2 border-cobalt pl-2">

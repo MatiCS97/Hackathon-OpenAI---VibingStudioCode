@@ -158,6 +158,10 @@ export function MapaProfesionales({
           Ordenados por qué tan bien resuelven tu problema, no solo por cercanía.
           Tocá una tarjeta para ubicarla en el mapa.
         </p>
+        <p className="mt-2 max-w-lg text-xs leading-5 text-steel">
+          Demo: estos perfiles son muestras generadas para probar ServicIA, no
+          profesionales ni usuarios reales.
+        </p>
       </div>
 
       <div className="relative mt-6 lg:h-[34rem]">
